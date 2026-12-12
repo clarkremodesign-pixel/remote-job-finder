@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="tl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Remote Job Finder</title>
+<meta name="theme-color" content="#0a5cff">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f5f8,#0d1015);--card:light-dark(#ffffff,#171b22);--ink:light-dark(#12161c,#eef1f5);--mute:light-dark(#66707c,#98a2ae);--line:light-dark(#e4e7eb,#262c35);--blue:#0a5cff;--green:#00a05a;--amber:#ffb400;--red:#e6261f}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,system-ui,-apple-system,sans-serif}
+button,input,select{font:inherit;color:inherit}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* header */
+.top{position:sticky;top:0;z-index:10;background:var(--blue);color:#fff;padding:calc(env(safe-area-inset-top) + 14px) 16px 12px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.bar h1{font-size:22px;font-weight:800;margin:0;letter-spacing:-.01em}
+.ib{width:44px;height:44px;border:0;border-radius:12px;background:rgba(255,255,255,.16);color:#fff;display:grid;place-items:center;cursor:pointer}
+.ib svg{width:22px;height:22px}
+.search{margin-top:10px;display:flex;align-items:center;gap:8px;background:#fff;color:#12161c;border-radius:14px;padding:0 12px;height:48px}
+.search svg{width:20px;height:20px;flex:none;color:#66707c}
+.search input{border:0;outline:0;background:none;flex:1;height:100%;font-size:16px;color:#12161c}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 16px 2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;height:38px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;font-size:15px;font-weight:600}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.filters{display:flex;gap:8px;overflow-x:auto;padding:8px 16px 4px;scrollbar-width:none}
+.filters::-webkit-scrollbar{display:none}
+.seg{flex:none;height:34px;padding:0 12px;border-radius:10px;border:0;background:transparent;color:var(--mute);font-weight:600;font-size:14px;cursor:pointer}
+.seg[aria-pressed=true]{background:light-dark(#dfe8ff,#1b2a4d);color:var(--blue)}
+
+/* feed */
+main{padding:6px 12px calc(90px + env(safe-area-inset-bottom));max-width:720px;margin:0 auto}
+.meta{font-size:13px;color:var(--mute);padding:6px 4px 8px}
+.job{background:var(--card);border-radius:18px;padding:14px;margin-bottom:10px;display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.logo{width:48px;height:48px;border-radius:12px;background:var(--c,#0a5cff);color:#fff;display:grid;place-items:center;font-weight:800;font-size:20px;overflow:hidden}
+.logo{position:relative}.logo img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff}
+.job h3{margin:0;font-size:17px;line-height:1.25}
+.co{color:var(--mute);font-size:14px;margin-top:2px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tag{font-size:12.5px;font-weight:600;padding:3px 8px;border-radius:7px;background:light-dark(#eef0f3,#222833);color:var(--mute)}
+.tag.new{background:var(--green);color:#fff}
+.tag.pay{background:light-dark(#fff4d6,#3a2f10);color:light-dark(#7a5600,#ffd36b)}
+.act{display:flex;gap:8px;margin-top:12px;grid-column:1/-1}
+.apply{flex:1;height:44px;border-radius:12px;background:var(--blue);color:#fff;font-weight:700;display:grid;place-items:center}
+.heart{width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line);background:none;display:grid;place-items:center;cursor:pointer}
+.heart svg{width:22px;height:22px}
+.heart[aria-pressed=true]{color:var(--red);border-color:var(--red)}
+.heart[aria-pressed=true] path{fill:currentColor}
+.skel{height:132px;border-radius:18px;margin-bottom:10px;background:linear-gradient(90deg,var(--card),light-dark(#eceff3,#1e232b),var(--card));background-size:200% 100%;animation:sh 1.2s infinite linear}
+@keyframes sh{to{background-position:-200% 0}}
+.note{text-align:center;color:var(--mute);padding:18px 10px;font-size:15px}
+.note button{margin-top:10px;height:44px;padding:0 18px;border-radius:12px;border:0;background:var(--ink);color:var(--bg);font-weight:700;cursor:pointer}
+
+/* other sites */
+.site{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:16px;padding:14px;margin-bottom:8px}
+.site .dot{width:12px;height:40px;border-radius:6px;background:var(--c);flex:none}
+.site b{display:block}.site span{font-size:14px;color:var(--mute)}
+.site em{margin-left:auto;font-style:normal;font-weight:700;color:var(--blue);flex:none}
+h2.sec{font-size:20px;margin:10px 4px 4px}
+p.sub{margin:0 4px 12px;color:var(--mute);font-size:14px}
+
+/* bottom nav */
+nav{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);padding-bottom:env(safe-area-inset-bottom)}
+nav button{height:62px;border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12.5px;font-weight:600;color:var(--mute);cursor:pointer}
+nav svg{width:24px;height:24px}
+nav button[aria-current=true]{color:var(--blue)}
+.badge{font-size:11px;background:var(--red);color:#fff;border-radius:999px;padding:0 6px;margin-left:4px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="bar">
+    <h1>Remote Job Finder</h1>
+    <button class="ib" id="refresh" aria-label="I-refresh">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>
+    </button>
+  </div>
+  <label class="search">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="q" type="search" enterkeyhint="search" placeholder="Anong trabaho? hal. video editor" aria-label="Hanapin">
+  </label>
+</header>
+
+<section id="v-feed">
+  <div class="chips" id="chips"></div>
+  <div class="filters" id="age">
+    <button class="seg" data-a="0">Lahat</button>
+    <button class="seg" data-a="1">Ngayong araw</button>
+    <button class="seg" data-a="3">3 araw</button>
+    <button class="seg" data-a="7">7 araw</button>
+    <button class="seg" id="ww" aria-pressed="true">PH/Asia/Worldwide lang</button>
+  </div>
+  <main>
+    <div class="meta" id="meta">Naglo-load…</div>
+    <div id="list"></div>
+    <div id="more"></div>
+    <div id="sentinel" style="height:1px"></div>
+  </main>
+</section>
+
+<section id="v-saved" hidden>
+  <main>
+    <h2 class="sec">Naka-save</h2>
+    <p class="sub">Mga trabahong gusto mong balikan. Nase-save sa phone na ito.</p>
+    <div id="saved"></div>
+  </main>
+</section>
+
+<section id="v-sites" hidden>
+  <main>
+    <h2 class="sec">Iba pang site</h2>
+    <p class="sub">Hindi pwedeng isama ang mga site na ito sa feed, kaya bubuksan sila nang naka-filter na sa remote at pinakabago para sa "<span id="sk"></span>".</p>
+    <div id="sites"></div>
+  </main>
+</section>
+
+<nav>
+  <button data-v="feed" aria-current="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Hanap</button>
+  <button data-v="saved"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><span>Naka-save<span class="badge" id="sc" hidden></span></span></button>
+  <button data-v="sites"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 3 2.5 15 0 18M12 3c-2.5 3-2.5 15 0 18"/></svg>Iba pang site</button>
+</nav>
+
+<script>
+{
+const ROLES=["Graphic designer","Video editor","Virtual assistant","Social media","Content writer","UI/UX designer","Customer support","Web developer","Data entry","Bookkeeper","Lahat ng remote"];
+const COLORS=["#0a5cff","#e6261f","#00a05a","#ffb400","#7a4dff","#ff6a00","#008c9e"];
+const PAGE=15;
+const $=id=>document.getElementById(id);
+const e=encodeURIComponent;
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const dec=s=>{const t=document.createElement("textarea");t.innerHTML=String(s??"");return t.value.trim()};
+const get=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(_){return d}};
+const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}};
+
+/* network: native bridge in the APK (no CORS), normal fetch elsewhere */
+let seq=0;const cbs={};
+window.__fx=(id,ok,txt)=>{const c=cbs[id];delete cbs[id];if(c)ok?c.res(txt):c.rej(new Error(txt))};
+function getText(url){
+  if(window.Android&&Android.fetch)return new Promise((res,rej)=>{const id=String(++seq);cbs[id]={res,rej};Android.fetch(id,url);setTimeout(()=>{if(cbs[id]){delete cbs[id];rej(new Error("timeout"))}},25000)});
+  return fetch(url).then(r=>{if(!r.ok)throw new Error(r.status);return r.text()});
+}
+const getJSON=u=>getText(u).then(t=>JSON.parse(t));
+
+/* helpers */
+const toMs=v=>{if(v==null||v==="")return 0;if(typeof v==="number")return v<1e12?v*1000:v;const s=String(v);const n=Date.parse(/\d{4}-\d\d-\d\d \d/.test(s)?s.replace(" ","T")+"Z":s);return isNaN(n)?0:n};
+function money(min,max,cur,per){
+  min=+min||0;max=+max||0;if(!min&&!max)return"";
+  const f=n=>n>=1000?Math.round(n/1000)+"k":String(Math.round(n));
+  const sym=({USD:"$",EUR:"€",GBP:"£",PHP:"₱"})[String(cur||"USD").toUpperCase()]||((cur||"")+" ");
+  const p=({year:"/taon",yearly:"/taon",annual:"/taon",month:"/buwan",monthly:"/buwan",hour:"/oras",hourly:"/oras",week:"/linggo"})[String(per||"").toLowerCase()]||"";
+  return sym+(min&&max&&min!==max?f(min)+"–"+f(max):f(max||min))+p;
+}
+function ago(ms){
+  if(!ms)return"";const m=Math.max(0,(Date.now()-ms)/60000);
+  if(m<60)return m<2?"ngayon lang":Math.floor(m)+" min na";
+  const h=m/60;if(h<24)return Math.floor(h)+" oras na";
+  const d=h/24;if(d<30)return Math.floor(d)+" araw na";
+  return Math.floor(d/30)+" buwan na";
+}
+const OKLOC=/worldwide|anywhere|global|asia|apac|philippines|pilipinas|manila|southeast|sea\b|emea\/apac|remote$/i;
+const okRegion=l=>!l||OKLOC.test(l);
+function wordsMatch(kw,text){
+  const t=text.toLowerCase();
+  return kw.toLowerCase().split(/[^a-z0-9+#]+/).filter(w=>w.length>1).every(w=>t.includes(w.length>5?w.slice(0,w.length-2):w));
+}
+
+/* sources */
+function mk(o){return{id:o.id,title:dec(o.title),company:dec(o.company)||"—",logo:o.logo||"",url:o.url||"",date:toMs(o.date),loc:dec(o.loc),pay:o.pay||"",type:dec(o.type||""),src:o.src}}
+const SOURCES={
+  himalayas:async(st,kw)=>{
+    let url;
+    if(kw)url=`https://himalayas.app/jobs/api/search?q=${e(kw)}&page=${st.page||1}`;
+    else url=`https://himalayas.app/jobs/api?limit=20${st.cursor?"&cursor="+e(st.cursor):""}`;
+    const d=await getJSON(url);const jobs=d.jobs||[];
+    st.page=(st.page||1)+1;st.cursor=d.nextCursor;
+    st.done=kw?(!jobs.length||(st.page-1)*(d.limit||20)>=(d.totalCount||0)):!d.nextCursor;
+    return jobs.map(j=>mk({id:"h"+(j.guid||j.title+j.companyName),title:j.title,company:j.companyName,logo:j.companyLogo,url:j.applicationLink||j.guid,date:j.pubDate,
+      loc:(j.locationRestrictions||[]).map(x=>typeof x==="string"?x:(x&&(x.name||x.alpha2))||"").filter(Boolean).join(", ")||"Worldwide",
+      pay:money(j.minSalary,j.maxSalary,j.currency,j.salaryPeriod),type:j.employmentType,src:"Himalayas"}));
+  },
+  jobicy:async(st,kw)=>{
+    const tag=kw?"&tag="+e(kw):"";
+    const d=await getJSON(`https://jobicy.com/api/v2/remote-jobs?count=50${tag}${st.cursor?"&cursor="+e(st.cursor):""}`);
+    const jobs=d.jobs||[];st.cursor=d.nextCursor;st.done=!jobs.length||!d.hasMore||!d.nextCursor;
+    return jobs.map(j=>mk({id:"j"+j.id,title:j.jobTitle,company:j.companyName,logo:j.companyLogo,url:j.url,date:j.pubDate,loc:j.jobGeo,
+      pay:money(j.salaryMin||j.annualSalaryMin,j.salaryMax||j.annualSalaryMax,j.salaryCurrency,j.salaryPeriod),type:Array.isArray(j.jobType)?j.jobType.join(", "):j.jobType,src:"Jobicy"}));
+  },
+  remotive:async(st,kw)=>{
+    st.done=true;
+    const d=await getJSON(`https://remotive.com/api/remote-jobs?limit=80${kw?"&search="+e(kw):""}`);
+    return (d.jobs||[]).map(j=>mk({id:"r"+j.id,title:j.title,company:j.company_name,logo:j.company_logo,url:j.url,date:j.publication_date,loc:j.candidate_required_location,pay:j.salary,type:(j.job_type||"").replace(/_/g," "),src:"Remotive"}));
+  },
+  remoteok:async(st,kw)=>{
+    st.done=true;
+    const d=await getJSON("https://remoteok.com/api");
+    return (Array.isArray(d)?d:[]).filter(j=>j&&j.id&&j.position&&(!kw||wordsMatch(kw,j.position+" "+(j.tags||[]).join(" "))))
+      .map(j=>mk({id:"o"+j.id,title:j.position,company:j.company,logo:j.company_logo||j.logo,url:j.url||j.apply_url,date:j.epoch||j.date,loc:j.location||"Worldwide",pay:money(j.salary_min,j.salary_max,"USD","year"),src:"RemoteOK"}));
+  }
+};
+
+/* state */
+let S=get("rjf_state",{kw:"Graphic designer",age:0,ww:true});
+let saved=get("rjf_saved",[]);
+let run=0,pool=[],shown=0,seen=new Set(),srcState={},loading=false,errors=0,total=0;
+
+function keyword(){return S.kw.trim().toLowerCase()==="lahat ng remote"?"":S.kw.trim()}
+function pass(j){
+  if(S.ww&&!okRegion(j.loc))return false;
+  if(S.age&&(!j.date||Date.now()-j.date>S.age*864e5))return false;
+  return !!j.url&&/^https:\/\//.test(j.url);
+}
+function reset(){
+  run++;pool=[];shown=0;seen=new Set();errors=0;total=0;loading=false;
+  srcState=Object.fromEntries(Object.keys(SOURCES).map(k=>[k,{}]));
+  $("list").innerHTML="";$("more").innerHTML="";
+  $("meta").textContent="Naghahanap…";
+  put("rjf_state",S);
+  renderChips();loadMore();
+}
+async function fetchRound(my){
+  const kw=keyword();
+  const live=Object.keys(SOURCES).filter(k=>!srcState[k].done);
+  if(!live.length)return false;
+  const res=await Promise.allSettled(live.map(k=>SOURCES[k](srcState[k],kw)));
+  if(my!==run)return false;
+  let add=[];
+  res.forEach((r,i)=>{if(r.status==="fulfilled")add=add.concat(r.value);else{errors++;srcState[live[i]].fail=(srcState[live[i]].fail||0)+1;if(srcState[live[i]].fail>=2)srcState[live[i]].done=true}});
+  for(const j of add){
+    const k=(j.title+"|"+j.company).toLowerCase();
+    if(seen.has(k)||!pass(j))continue;seen.add(k);pool.push(j);total++;
+  }
+  const rest=pool.slice(shown).sort((a,b)=>b.date-a.date);pool=pool.slice(0,shown).concat(rest);
+  return true;
+}
+async function loadMore(){
+  if(loading)return;loading=true;const my=run;
+  if(pool.length-shown<PAGE)$("more").innerHTML='<div class="skel"></div><div class="skel"></div>';
+  let tries=0;
+  while(pool.length-shown<PAGE&&tries<6){const ok=await fetchRound(my);if(my!==run)return;if(!ok)break;tries++}
+  if(my!==run)return;
+  const batch=pool.slice(shown,shown+PAGE);shown+=batch.length;
+  $("list").insertAdjacentHTML("beforeend",batch.map(card).join(""));
+  const done=Object.values(srcState).every(s=>s.done)&&shown>=pool.length;
+  $("meta").textContent=shown?`${total}${done?"":"+"} trabaho para sa "${S.kw}" · pinakabago muna`:"";
+  if(!shown){
+    $("more").innerHTML=`<div class="note">${errors&&!total?"Hindi makakonekta. Tingnan ang internet mo.":"Walang nakitang trabaho sa filter na ito."}<br><button data-retry>${errors&&!total?"Subukan ulit":"Alisin ang filter"}</button></div>`;
+  }else if(done){
+    $("more").innerHTML=`<div class="note">Iyan na lahat para sa "${esc(S.kw)}".<br>Subukan ang ibang posisyon o ang tab na Iba pang site.<br><button data-v="sites">Iba pang site</button></div>`;
+  }else $("more").innerHTML="";
+  loading=false;
+  if(!done&&shown&&nearBottom())loadMore();
+}
+function nearBottom(){const r=$("sentinel").getBoundingClientRect();return r.top<innerHeight+600}
+
+function logo(j){
+  const c=COLORS[(j.company.charCodeAt(0)||0)%COLORS.length];
+  const img=/^https:\/\//.test(j.logo)?`<img src="${esc(j.logo)}" alt="" loading="lazy" onerror="this.remove()">`:"";
+  return `<div class="logo" style="--c:${c}">${esc((j.company[0]||"?").toUpperCase())}${img}</div>`;
+}
+function card(j){
+  const isNew=j.date&&Date.now()-j.date<864e5;
+  const on=saved.some(s=>s.id===j.id);
+  return `<article class="job" data-id="${esc(j.id)}">${logo(j)}<div>
+    <h3>${esc(j.title)}</h3><div class="co">${esc(j.company)}</div>
+    <div class="tags">${isNew?`<span class="tag new">BAGO · ${esc(ago(j.date))}</span>`:j.date?`<span class="tag">${esc(ago(j.date))}</span>`:""}
+    ${j.pay?`<span class="tag pay">${esc(j.pay)}</span>`:""}${j.loc?`<span class="tag">${esc(j.loc.length>28?j.loc.slice(0,26)+"…":j.loc)}</span>`:""}
+    ${j.type?`<span class="tag">${esc(j.type)}</span>`:""}<span class="tag">${esc(j.src)}</span></div></div>
+    <div class="act"><a class="apply" href="${esc(j.url)}" target="_blank" rel="noopener">Tingnan at mag-apply</a>
+    <button class="heart" aria-label="I-save" aria-pressed="${on}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button></div></article>`;
+}
+function renderChips(){
+  $("chips").innerHTML=ROLES.map(r=>`<button class="chip" aria-pressed="${r.toLowerCase()===S.kw.trim().toLowerCase()}">${esc(r)}</button>`).join("");
+  for(const b of $("age").querySelectorAll("[data-a]"))b.setAttribute("aria-pressed",String(+b.dataset.a===S.age));
+  $("ww").setAttribute("aria-pressed",String(S.ww));
+  if(document.activeElement!==$("q"))$("q").value=S.kw;
+  renderSites();
+}
+function renderSaved(){
+  $("sc").hidden=!saved.length;$("sc").textContent=saved.length;
+  $("saved").innerHTML=saved.length?saved.map(card).join(""):'<div class="note">Wala pa. Pindutin ang puso sa isang trabaho para i-save.</div>';
+}
+
+/* other sites (no feed access) */
+const SITES=[
+ ["OnlineJobs.ph","#e6261f","Para sa Pinoy, maraming design at video",k=>`https://www.onlinejobs.ph/jobseekers/jobsearch?jobkeyword=${e(k)}`],
+ ["LinkedIn","#0a5cff","Remote, huling 24 oras, pinakabago",k=>`https://www.linkedin.com/jobs/search/?keywords=${e(k)}&f_WT=2&f_TPR=r86400&sortBy=DD`],
+ ["Upwork","#00a05a","Wala pang 5 proposal",k=>`https://www.upwork.com/nx/search/jobs/?q=${e(k)}&sort=recency&proposals=0-4`],
+ ["JobStreet PH","#ffb400","Remote, huling 24 oras",k=>`https://ph.jobstreet.com/${k.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}-jobs?daterange=1&sortmode=ListedDate&workarrangement=2`],
+ ["Indeed","#0a5cff","Remote, huling 24 oras",k=>`https://www.indeed.com/jobs?q=${e(k)}&l=Remote&fromage=1&sort=date`],
+ ["Google Jobs","#00a05a","Lahat ng site, ngayong araw",k=>`https://www.google.com/search?q=${e(k+" remote jobs")}&ibp=htl;jobs&htichips=date_posted:today`],
+ ["We Work Remotely","#ffb400","Remote-only na board",k=>`https://weworkremotely.com/remote-jobs/search?term=${e(k)}`],
+ ["Freelancer","#0a5cff","Maliliit na project",k=>`https://www.freelancer.com/jobs/?keyword=${e(k)}`],
+ ["Dribbble Jobs","#e6261f","Para sa design",k=>`https://dribbble.com/jobs?keyword=${e(k)}&location=Anywhere`]
+];
+function renderSites(){
+  const k=keyword()||"remote";$("sk").textContent=k;
+  $("sites").innerHTML=SITES.map(([n,c,d,u])=>`<a class="site" style="--c:${c}" href="${esc(u(k))}" target="_blank" rel="noopener"><span class="dot"></span><div><b>${esc(n)}</b><span>${esc(d)}</span></div><em>Buksan</em></a>`).join("");
+}
+
+/* views */
+function show(v){
+  for(const s of["feed","saved","sites"])$("v-"+s).hidden=s!==v;
+  for(const b of document.querySelectorAll("nav button"))b.setAttribute("aria-current",String(b.dataset.v===v));
+  if(v==="saved")renderSaved();scrollTo(0,0);
+}
+
+/* events */
+let qt;
+$("q").addEventListener("input",()=>{clearTimeout(qt);qt=setTimeout(()=>{if($("q").value.trim()){S.kw=$("q").value.trim();show("feed");reset()}},700)});
+$("q").addEventListener("keydown",ev=>{if(ev.key==="Enter"){clearTimeout(qt);$("q").blur();if($("q").value.trim()){S.kw=$("q").value.trim();show("feed");reset()}}});
+$("chips").addEventListener("click",ev=>{const b=ev.target.closest(".chip");if(!b)return;S.kw=b.textContent;$("q").value=S.kw;reset()});
+$("age").addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;if(b.id==="ww")S.ww=!S.ww;else S.age=+b.dataset.a;reset()});
+$("refresh").addEventListener("click",()=>{show("feed");reset()});
+document.addEventListener("click",ev=>{
+  const nb=ev.target.closest("[data-v]");if(nb){show(nb.dataset.v);return}
+  if(ev.target.closest("[data-retry]")){if(!errors){S.age=0;S.ww=false}reset();return}
+  const h=ev.target.closest(".heart");
+  if(h){const id=h.closest(".job").dataset.id;const i=saved.findIndex(s=>s.id===id);
+    if(i>=0)saved.splice(i,1);else{const j=pool.find(p=>p.id===id);if(j)saved.unshift(j)}
+    put("rjf_saved",saved);
+    for(const x of document.querySelectorAll(`.job[data-id="${CSS.escape(id)}"] .heart`))x.setAttribute("aria-pressed",String(i<0));
+    $("sc").hidden=!saved.length;$("sc").textContent=saved.length;
+    if(!$("v-saved").hidden)renderSaved();return}
+  const a=ev.target.closest("a[href^='https://']");
+  if(a&&window.Android&&Android.open){ev.preventDefault();Android.open(a.href)}
+});
+new IntersectionObserver(es=>{if(es[0].isIntersecting&&!$("v-feed").hidden)loadMore()},{rootMargin:"600px"}).observe($("sentinel"));
+
+renderSaved();reset();
+}
+</script>
+</body>
+</html>
