@@ -10,7 +10,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#f3f5f8,#0d1015);--card:light-dark(#ffffff,#171b22);--ink:light-dark(#12161c,#eef1f5);--mute:light-dark(#66707c,#98a2ae);--line:light-dark(#e4e7eb,#262c35);--blue:#0a5cff;--green:#00a05a;--amber:#ffb400;--red:#e6261f}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,system-ui,-apple-system,sans-serif}
-button,input,select{font:inherit;color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
 a{color:inherit;text-decoration:none}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -47,6 +47,8 @@ main{padding:6px 12px calc(90px + env(safe-area-inset-bottom));max-width:720px;m
 .tag.pay{background:light-dark(#fff4d6,#3a2f10);color:light-dark(#7a5600,#ffd36b)}
 .act{display:flex;gap:8px;margin-top:12px;grid-column:1/-1}
 .apply{flex:1;height:44px;border-radius:12px;background:var(--blue);color:#fff;font-weight:700;display:grid;place-items:center}
+.ic{width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line);background:none;display:grid;place-items:center;cursor:pointer}
+.ic svg{width:22px;height:22px}
 .heart{width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line);background:none;display:grid;place-items:center;cursor:pointer}
 .heart svg{width:22px;height:22px}
 .heart[aria-pressed=true]{color:var(--red);border-color:var(--red)}
@@ -65,7 +67,7 @@ h2.sec{font-size:20px;margin:10px 4px 4px}
 p.sub{margin:0 4px 12px;color:var(--mute);font-size:14px}
 
 /* bottom nav */
-nav{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);padding-bottom:env(safe-area-inset-bottom)}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom)}
 nav button{height:62px;border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12.5px;font-weight:600;color:var(--mute);cursor:pointer}
 nav svg{width:24px;height:24px}
 nav button[aria-current=true]{color:var(--blue)}
@@ -121,11 +123,130 @@ nav button[aria-current=true]{color:var(--blue)}
   </main>
 </section>
 
+<style>
+.box{background:var(--card);border-radius:18px;padding:16px;margin-bottom:12px}
+.box h3{margin:0 0 4px;font-size:17px}
+.box p.h{margin:0 0 12px;color:var(--mute);font-size:14px}
+.fld{display:block;margin-bottom:10px}
+.fld span{display:block;font-size:13px;font-weight:600;color:var(--mute);margin-bottom:4px}
+.fld input,.fld textarea,.fld select{width:100%;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);padding:10px 12px;font-size:16px;min-height:44px}
+.fld textarea{min-height:96px;resize:vertical;line-height:1.4}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 10px}
+@media(max-width:480px){.two{grid-template-columns:minmax(0,1fr)}}
+.rolechips{display:flex;flex-wrap:wrap;gap:8px}
+.btn{height:44px;padding:0 16px;border-radius:12px;border:0;background:var(--blue);color:#fff;font-weight:700;cursor:pointer}
+.btn.alt{background:none;color:var(--blue);border:1.5px solid var(--blue)}
+.btn.sm{height:38px;font-size:14px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.exp{border:1.5px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.exp .rm{float:right;border:0;background:none;color:var(--red);font-weight:700;min-height:36px;cursor:pointer}
+.score{display:flex;align-items:center;gap:14px;margin-bottom:10px}
+.ring{--p:0;width:70px;height:70px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:800;font-size:16px;background:radial-gradient(closest-side,var(--card) 76%,transparent 78%),conic-gradient(var(--sc,var(--green)) calc(var(--p)*1%),var(--line) 0)}
+.chk{list-style:none;margin:0;padding:0}
+.chk li{display:flex;gap:8px;padding:5px 0;font-size:15px}
+.chk li b{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:13px;color:#fff;background:var(--red)}
+.chk li.ok b{background:var(--green)}
+.chk li.ok{color:var(--mute)}
+.ideas{font-size:14px;color:var(--mute);margin:4px 0 0;padding-left:18px}
+.ideas li{margin:3px 0}
+.ideas button{border:0;background:none;color:var(--blue);font-weight:700;cursor:pointer;padding:0 4px;min-height:28px}
+.paper{background:#fff;color:#1a1a1a;border-radius:6px;padding:28px 26px;box-shadow:0 2px 10px rgba(0,0,0,.12);font:13.5px/1.45 Figtree,system-ui,sans-serif}
+.out{white-space:pre-wrap;background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:12px;font-size:15px;min-height:120px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;z-index:20}
+/* resume layout, shared by preview and print */
+.cv h1{font-size:24px;margin:0;line-height:1.1;color:#111}
+.cv .t{font-size:15px;color:#0a5cff;font-weight:700;margin-top:2px}
+.cv .c{font-size:12.5px;color:#555;margin-top:6px;word-break:break-word}
+.cv h2{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#0a5cff;border-bottom:1.5px solid #dfe5f0;padding-bottom:3px;margin:16px 0 6px}
+.cv p{margin:0}
+.cv ul{margin:4px 0 0;padding-left:18px}
+.cv li{margin:2px 0}
+.cv .r{display:flex;justify-content:space-between;gap:10px;font-weight:700}
+.cv .r span{font-weight:400;color:#555;flex:none}
+.cv .co{color:#555;font-size:13px}
+.cv .jb{margin-bottom:8px}
+#cvprint{display:none}
+@media print{
+  @page{margin:14mm}
+  body{background:#fff}
+  body>*{display:none!important}
+  body>#cvprint{display:block!important;color:#1a1a1a;font:12pt/1.4 Figtree,Arial,sans-serif}
+}
+</style>
+<section id="v-cv" hidden>
+  <main>
+    <h2 class="sec">Resume at cover letter</h2>
+    <p class="sub">Gumawa ng malinis na resume para sa remote na trabaho. Isulat sa English, kasi karamihan ng employer ay taga-ibang bansa. Nase-save habang nagta-type ka.</p>
+
+    <div class="box">
+      <h3>1. Anong trabaho ang target mo?</h3>
+      <p class="h">Pumili para makakuha ng sample na summary, skills at halimbawang bullets. Pwede mong palitan lahat.</p>
+      <div class="rolechips" id="cvroles"></div>
+    </div>
+
+    <div class="box" id="cvform">
+      <h3>2. Info mo</h3>
+      <div class="two">
+        <label class="fld"><span>Buong pangalan</span><input data-k="name" autocomplete="name"></label>
+        <label class="fld"><span>Title (hal. Video Editor)</span><input data-k="title"></label>
+        <label class="fld"><span>Email</span><input data-k="email" type="email" autocomplete="email"></label>
+        <label class="fld"><span>Phone / WhatsApp</span><input data-k="phone" type="tel" autocomplete="tel"></label>
+        <label class="fld"><span>Lokasyon at oras</span><input data-k="loc" placeholder="Philippines · Remote · can work US hours"></label>
+        <label class="fld"><span>Portfolio link</span><input data-k="portfolio" type="url" placeholder="https://behance.net/…"></label>
+      </div>
+      <label class="fld"><span>Summary (2–4 na pangungusap)</span><textarea data-k="summary"></textarea></label>
+      <label class="fld"><span>Skills (hiwalay ng kuwit)</span><input data-k="skills"></label>
+      <label class="fld"><span>Tools / software</span><input data-k="tools"></label>
+      <div class="two">
+        <label class="fld"><span>Education</span><input data-k="edu" placeholder="BS Multimedia Arts, University, 2022"></label>
+        <label class="fld"><span>Languages</span><input data-k="langs" placeholder="English (fluent), Filipino (native)"></label>
+      </div>
+    </div>
+
+    <div class="box">
+      <h3>3. Experience</h3>
+      <p class="h">Kasama ang freelance, part-time at sariling project. Isang achievement kada linya, at maglagay ng numero kung kaya.</p>
+      <div id="exps"></div>
+      <button class="btn alt sm" id="addexp">+ Magdagdag ng experience</button>
+      <div id="ideabox"></div>
+    </div>
+
+    <div class="box">
+      <h3>Resume checker</h3>
+      <div class="score"><div class="ring" id="ring">0%</div><p class="h" id="scoremsg" style="margin:0"></p></div>
+      <ul class="chk" id="chk"></ul>
+    </div>
+
+    <div class="box">
+      <h3>Preview</h3>
+      <div class="btns" style="margin:0 0 12px">
+        <button class="btn" id="pdf">I-save as PDF</button>
+        <button class="btn alt" id="cpcv">Kopyahin bilang text</button>
+      </div>
+      <div class="paper"><div class="cv" id="cvprev"></div></div>
+    </div>
+
+    <div class="box" id="clbox">
+      <h3>Cover letter / application message</h3>
+      <p class="h">Gagawa ito ng message mula sa resume mo. Basahin at ayusin bago ipadala.</p>
+      <div class="two">
+        <label class="fld"><span>Posisyon na ina-applyan</span><input id="cljob"></label>
+        <label class="fld"><span>Kumpanya o kliyente</span><input id="clco"></label>
+      </div>
+      <label class="fld"><span>Uri</span><select id="cltype"><option value="short">Maikling message (Upwork, OnlineJobs.ph)</option><option value="email">Email / cover letter</option></select></label>
+      <div class="out" id="clout"></div>
+      <div class="btns"><button class="btn" id="cpcl">Kopyahin</button></div>
+    </div>
+  </main>
+</section>
+
 <nav>
   <button data-v="feed" aria-current="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Hanap</button>
   <button data-v="saved"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><span>Naka-save<span class="badge" id="sc" hidden></span></span></button>
   <button data-v="sites"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 3 2.5 15 0 18M12 3c-2.5 3-2.5 15 0 18"/></svg>Iba pang site</button>
+  <button data-v="cv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>Resume</button>
 </nav>
+<div id="cvprint"><div class="cv" id="cvpr"></div></div>
 
 <script>
 {
@@ -275,6 +396,7 @@ function card(j){
     ${j.pay?`<span class="tag pay">${esc(j.pay)}</span>`:""}${j.loc?`<span class="tag">${esc(j.loc.length>28?j.loc.slice(0,26)+"…":j.loc)}</span>`:""}
     ${j.type?`<span class="tag">${esc(j.type)}</span>`:""}<span class="tag">${esc(j.src)}</span></div></div>
     <div class="act"><a class="apply" href="${esc(j.url)}" target="_blank" rel="noopener">Tingnan at mag-apply</a>
+    <button class="ic" aria-label="Gumawa ng cover letter para dito" title="Cover letter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></button>
     <button class="heart" aria-label="I-save" aria-pressed="${on}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button></div></article>`;
 }
 function renderChips(){
@@ -308,9 +430,9 @@ function renderSites(){
 
 /* views */
 function show(v){
-  for(const s of["feed","saved","sites"])$("v-"+s).hidden=s!==v;
+  for(const s of["feed","saved","sites","cv"])$("v-"+s).hidden=s!==v;
   for(const b of document.querySelectorAll("nav button"))b.setAttribute("aria-current",String(b.dataset.v===v));
-  if(v==="saved")renderSaved();scrollTo(0,0);
+  if(v==="saved")renderSaved();if(v==="cv")renderCV();scrollTo(0,0);
 }
 
 /* events */
@@ -330,11 +452,177 @@ document.addEventListener("click",ev=>{
     for(const x of document.querySelectorAll(`.job[data-id="${CSS.escape(id)}"] .heart`))x.setAttribute("aria-pressed",String(i<0));
     $("sc").hidden=!saved.length;$("sc").textContent=saved.length;
     if(!$("v-saved").hidden)renderSaved();return}
+  const ic=ev.target.closest(".job .ic");
+  if(ic){const id=ic.closest(".job").dataset.id;const j=pool.find(p=>p.id===id)||saved.find(p=>p.id===id);
+    if(j){$("cljob").value=j.title;$("clco").value=j.company}show("cv");renderCL();$("clbox").scrollIntoView();return}
   const a=ev.target.closest("a[href^='https://']");
   if(a&&MAC){ev.preventDefault();webkit.messageHandlers.open.postMessage(a.href)}
   else if(a&&window.Android&&Android.open){ev.preventDefault();Android.open(a.href)}
 });
 new IntersectionObserver(es=>{if(es[0].isIntersecting&&!$("v-feed").hidden)loadMore()},{rootMargin:"600px"}).observe($("sentinel"));
+
+/* ---------- Resume & cover letter helper ---------- */
+const CVR={
+ "Graphic designer":{title:"Graphic Designer",
+  summary:"Graphic designer who creates social media graphics, brand assets and marketing materials for small businesses and online brands. I turn briefs into clean, on-brand designs quickly, handle revisions without fuss, and work comfortably across time zones.",
+  skills:"Social media graphics, Logo & brand identity, Ad creatives, YouTube thumbnails, Presentation design, Typography & layout, Print design",
+  tools:"Adobe Photoshop, Adobe Illustrator, Canva, Figma",
+  ideas:["Designed 200+ social media posts for 5 small-business clients, keeping a consistent brand look","Created ad creatives that lowered cost per click by 20% compared with the previous set","Built a reusable Canva template kit that cut the client's posting time in half","Delivered thumbnails for a YouTube channel that raised click-through rate from 4% to 7%"]},
+ "Video editor":{title:"Video Editor",
+  summary:"Video editor specializing in short-form content for TikTok, Reels and YouTube Shorts, plus long-form YouTube edits. I focus on strong hooks, clean pacing, captions and sound so videos keep viewers watching. Fast turnaround and comfortable working async across time zones.",
+  skills:"Short-form editing (Reels, TikTok, Shorts), YouTube long-form editing, Hooks & pacing, Captions & subtitles, Color correction, Audio cleanup & sound design, Motion graphics",
+  tools:"Adobe Premiere Pro, After Effects, DaVinci Resolve, CapCut",
+  ideas:["Edited 120+ short-form videos for a creator, growing average views from 3k to 25k","Cut weekly 20-minute YouTube videos with a 48-hour turnaround","Added animated captions and sound design that raised average watch time by 30%","Built a project template that cut editing time per video by 40%"]},
+ "Virtual assistant":{title:"Virtual Assistant",
+  summary:"Organized and reliable virtual assistant who keeps inboxes, calendars and admin work running smoothly so business owners can focus on growth. Clear communicator, quick learner of new tools, and available to work in US or Australian hours.",
+  skills:"Email & calendar management, Data entry, Customer support, Online research, Social media scheduling, File & document organization, Basic bookkeeping",
+  tools:"Google Workspace, Microsoft 365, Trello, Asana, Slack, Canva",
+  ideas:["Managed the inbox and calendar of a busy founder, keeping response time under 24 hours","Entered and cleaned 5,000+ product records with 99% accuracy","Answered 50+ customer emails per day using saved replies and a help-desk tool","Researched and built a list of 300 qualified leads for a sales team"]},
+ "Social media manager":{title:"Social Media Manager",
+  summary:"Social media manager who plans, creates and schedules content that grows engaged audiences. I handle content calendars, captions, simple graphics and community replies, and report results with clear numbers every month.",
+  skills:"Content calendar planning, Caption copywriting, Community management, Analytics & reporting, Short-form video ideas, Basic paid ads, Canva graphics",
+  tools:"Meta Business Suite, TikTok, Buffer, Later, Canva, CapCut",
+  ideas:["Grew a brand's Instagram from 2k to 10k followers in 6 months","Planned and scheduled 60 posts per month across 3 platforms","Raised engagement rate from 1.5% to 4% by testing new content formats","Replied to comments and DMs daily, keeping response time under 2 hours"]},
+ "Content writer":{title:"Content Writer",
+  summary:"Content writer who produces clear, well-researched blog posts, website copy and newsletters that rank and convert. I follow brand voice and SEO briefs, meet deadlines, and edit my own work carefully.",
+  skills:"SEO blog writing, Website copywriting, Editing & proofreading, Research, Product descriptions, Email newsletters",
+  tools:"Google Docs, WordPress, Grammarly, Google Search Console",
+  ideas:["Wrote 80+ SEO articles, with 15 reaching page 1 on Google","Rewrote product pages that increased conversions by 18%","Delivered 4 long-form articles per week on time for 12 months","Edited a weekly newsletter sent to 20,000 subscribers"]},
+ "Customer support":{title:"Customer Support Representative",
+  summary:"Patient and friendly customer support representative experienced in email and chat support for online businesses. I resolve issues quickly, write clear replies, and keep customer satisfaction high.",
+  skills:"Email & live chat support, Ticket management, Troubleshooting, Refunds & order issues, Product knowledge, Clear written English",
+  tools:"Zendesk, Freshdesk, Gorgias, Shopify, Slack",
+  ideas:["Handled 80+ tickets per day with a 95% customer satisfaction score","Cut average first-response time from 6 hours to 1 hour","Wrote 30 help-center articles that reduced repeat questions","Processed refunds and order changes for a Shopify store with 1,000+ monthly orders"]}
+};
+const isSample=(k,v)=>!String(v||"").trim()||Object.values(CVR).some(r=>r[k]===v);
+let CV=Object.assign({name:"",title:"",email:"",phone:"",loc:"Philippines · Remote · can work US hours",portfolio:"",summary:"",skills:"",tools:"",edu:"",langs:"English (fluent), Filipino (native)",role:"",exps:[{role:"",co:"",dates:"",bullets:""}]},get("rjf_cv",{}));
+const saveCV=()=>put("rjf_cv",CV);
+const list=s=>String(s||"").split(",").map(x=>x.trim()).filter(Boolean);
+const lines=s=>String(s||"").split("\n").map(x=>x.replace(/^\s*[-•*]\s*/,"").trim()).filter(Boolean);
+const allBullets=()=>CV.exps.flatMap(x=>lines(x.bullets));
+let cvFilled=false;
+
+function renderCV(){
+  $("cvroles").innerHTML=Object.keys(CVR).map(r=>`<button class="chip" aria-pressed="${r===CV.role}">${esc(r)}</button>`).join("");
+  if(!cvFilled){for(const el of $("cvform").querySelectorAll("[data-k]"))el.value=CV[el.dataset.k]||"";cvFilled=true}
+  renderExps();updateCV();
+}
+function renderExps(){
+  $("exps").innerHTML=CV.exps.map((x,i)=>`<div class="exp">${CV.exps.length>1?`<button class="rm" data-rm="${i}">Alisin</button>`:""}
+    <div class="two"><label class="fld"><span>Role</span><input data-i="${i}" data-f="role" value="${esc(x.role)}"></label>
+    <label class="fld"><span>Kumpanya / kliyente</span><input data-i="${i}" data-f="co" value="${esc(x.co)}" placeholder="Freelance, Upwork"></label></div>
+    <label class="fld"><span>Petsa</span><input data-i="${i}" data-f="dates" value="${esc(x.dates)}" placeholder="Jan 2024 – Present"></label>
+    <label class="fld"><span>Mga nagawa (isa kada linya)</span><textarea data-i="${i}" data-f="bullets">${esc(x.bullets)}</textarea></label></div>`).join("");
+  const r=CVR[CV.role];
+  $("ideabox").innerHTML=r?`<p class="h" style="margin:14px 0 0">Halimbawang bullets para sa ${esc(CV.role)}. Palitan ang mga numero ng totoo mong resulta:</p><ul class="ideas">${r.ideas.map((t,i)=>`<li>${esc(t)} <button data-idea="${i}">+ Idagdag</button></li>`).join("")}</ul>`:"";
+}
+function checks(){
+  const b=allBullets(),bn=b.filter(x=>/\d/.test(x)).length;
+  return[
+   [CV.name.trim()&&/\S+@\S+\.\S+/.test(CV.email),"May pangalan at email"],
+   [CV.title.trim(),"May malinaw na title"],
+   [/^https?:\/\/\S+\.\S+/.test(CV.portfolio.trim()),"May portfolio link (napakahalaga sa design at video)"],
+   [CV.summary.trim().length>=150&&CV.summary.trim().length<=700,"Summary na 2–4 pangungusap"],
+   [list(CV.skills).length>=6,"Hindi bababa sa 6 na skills"],
+   [list(CV.tools).length>=3,"Hindi bababa sa 3 tools"],
+   [CV.exps.some(x=>x.role.trim()&&lines(x.bullets).length),"May experience na may mga nagawa"],
+   [b.length&&bn>=Math.ceil(b.length/2),"Kalahati ng bullets ay may numero (%, ilang posts, oras)"],
+   [b.length&&!b.some(x=>/^(responsible|in charge|tasked|duties|i |my )/i.test(x)),"Nagsisimula ang bullets sa action word (Edited, Designed, Managed)"],
+   [/philippines|hours|time ?zone|gmt|utc|est|pst|aest/i.test(CV.loc),"Nakalagay ang lokasyon at oras na kaya mo"]
+  ].map(([ok,t])=>[!!ok,t]);
+}
+function cvHTML(){
+  const c=[CV.email,CV.phone,CV.loc,CV.portfolio].map(x=>x.trim()).filter(Boolean);
+  const sk=list(CV.skills),tl=list(CV.tools);
+  const ex=CV.exps.filter(x=>x.role.trim()||lines(x.bullets).length);
+  return `<h1>${CV.name.trim()?esc(CV.name):'<span style="color:#aaa">Pangalan mo</span>'}</h1>
+  ${CV.title.trim()?`<div class="t">${esc(CV.title)}</div>`:""}
+  ${c.length?`<div class="c">${c.map(esc).join(" · ")}</div>`:""}
+  ${CV.summary.trim()?`<h2>Summary</h2><p>${esc(CV.summary)}</p>`:""}
+  ${sk.length||tl.length?`<h2>Skills</h2>${sk.length?`<p>${sk.map(esc).join(" · ")}</p>`:""}${tl.length?`<p style="margin-top:4px"><b>Tools:</b> ${tl.map(esc).join(", ")}</p>`:""}`:""}
+  ${ex.length?`<h2>Experience</h2>${ex.map(x=>`<div class="jb"><div class="r">${esc(x.role)}<span>${esc(x.dates)}</span></div>${x.co.trim()?`<div class="co">${esc(x.co)}</div>`:""}${lines(x.bullets).length?`<ul>${lines(x.bullets).map(l=>`<li>${esc(l)}</li>`).join("")}</ul>`:""}</div>`).join("")}`:""}
+  ${CV.edu.trim()?`<h2>Education</h2><p>${esc(CV.edu)}</p>`:""}
+  ${CV.langs.trim()?`<h2>Languages</h2><p>${esc(CV.langs)}</p>`:""}`;
+}
+function cvText(){
+  const o=[CV.name,CV.title,[CV.email,CV.phone,CV.loc,CV.portfolio].filter(x=>x.trim()).join(" | "),""];
+  if(CV.summary.trim())o.push("SUMMARY",CV.summary.trim(),"");
+  if(list(CV.skills).length)o.push("SKILLS",list(CV.skills).join(", "),"");
+  if(list(CV.tools).length)o.push("TOOLS",list(CV.tools).join(", "),"");
+  const ex=CV.exps.filter(x=>x.role.trim());
+  if(ex.length){o.push("EXPERIENCE");for(const x of ex){o.push(`${x.role}${x.co?" – "+x.co:""}${x.dates?" ("+x.dates+")":""}`);for(const l of lines(x.bullets))o.push("- "+l);o.push("")}}
+  if(CV.edu.trim())o.push("EDUCATION",CV.edu.trim(),"");
+  if(CV.langs.trim())o.push("LANGUAGES",CV.langs.trim());
+  return o.filter((x,i,a)=>x||a[i-1]).join("\n").trim();
+}
+function renderCL(){
+  const job=$("cljob").value.trim(),co=$("clco").value.trim(),name=CV.name.trim()||"[Your name]",title=CV.title.trim()||"remote professional";
+  const sk=list(CV.skills).slice(0,3),b=allBullets().slice(0,3);
+  const pf=CV.portfolio.trim();
+  let t;
+  if($("cltype").value==="short"){
+    t=[`Hi ${co||"there"},`,"",
+      `I'm ${name}, a ${title} from the Philippines. I saw your post for ${job?"the "+job+" role":"this role"} and I'd love to help.`,"",
+      ...(sk.length||b.length?["What I can bring:",...sk.map(s=>"- "+s),...b.slice(0,1).map(s=>"- "+s),""]:[]),
+      ...(pf?["Portfolio: "+pf,""]:[]),
+      "I can start right away and I'm comfortable working in your time zone. I'm also happy to do a short test task.","",
+      "Thanks,",name].join("\n");
+  }else{
+    t=[`Subject: Application for ${job||"the open position"} – ${name}`,"",
+      `Hi ${co?co+" hiring team":"Hiring Manager"},`,"",
+      `I'm writing to apply for ${job?"the "+job+" position":"the open position"}${co?" at "+co:""}. I'm a ${title} based in the Philippines${sk.length?", with hands-on experience in "+sk.join(", ").replace(/, ([^,]*)$/," and $1"):""}.`,"",
+      ...(CV.summary.trim()?[CV.summary.trim(),""]:[]),
+      ...(b.length?["A few highlights:",...b.map(s=>"- "+s),""]:[]),
+      ...(pf?["You can see my work here: "+pf,""]:[]),
+      "I'm available to start right away and can adjust my hours to overlap with your team. I'd be glad to talk or complete a short test task.","",
+      "Thank you for your time,",name,[CV.email,CV.phone].filter(x=>x.trim()).join(" · ")].join("\n").trim();
+  }
+  $("clout").textContent=t;
+}
+function updateCV(){
+  saveCV();
+  const c=checks(),ok=c.filter(x=>x[0]).length,p=Math.round(ok/c.length*100);
+  const ring=$("ring");ring.style.setProperty("--p",p);ring.style.setProperty("--sc",p>=80?"var(--green)":p>=50?"var(--amber)":"var(--red)");ring.textContent=p+"%";
+  $("scoremsg").textContent=p>=80?"Handa nang ipadala ang resume mo.":p>=50?"Malapit na. Ayusin ang mga pula sa ibaba.":"Simulan sa pagpili ng role at pagpuno ng info mo.";
+  $("chk").innerHTML=c.sort((a,b)=>a[0]-b[0]).map(([o,t])=>`<li class="${o?"ok":""}"><b>${o?"✓":"!"}</b>${esc(t)}</li>`).join("");
+  const h=cvHTML();$("cvprev").innerHTML=h;$("cvpr").innerHTML=h;
+  renderCL();
+}
+let toastT;
+function toast(m){let t=document.querySelector(".toast");if(!t){t=document.createElement("div");t.className="toast";t.setAttribute("role","status");document.body.appendChild(t)}t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2200)}
+function copyText(t){
+  try{
+    if(window.Android&&Android.copy){Android.copy(t);toast("Nakopya!");return}
+    if(MAC&&webkit.messageHandlers.copy){webkit.messageHandlers.copy.postMessage(t);toast("Nakopya!");return}
+  }catch(_){}
+  const fb=()=>{const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy");toast("Nakopya!")}catch(_){toast("Hindi makopya")}a.remove()};
+  if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>toast("Nakopya!"),fb);else fb();
+}
+
+$("cvroles").addEventListener("click",ev=>{
+  const b=ev.target.closest(".chip");if(!b)return;const r=CVR[b.textContent];CV.role=b.textContent;
+  let kept=false;
+  for(const k of["title","summary","skills","tools"]){if(isSample(k,CV[k]))CV[k]=r[k];else kept=true}
+  if(!CV.exps[0].role.trim())CV.exps[0].role=r.title;
+  cvFilled=false;renderCV();
+  if(kept)toast("Hindi ko pinalitan ang mga sinulat mo na");
+});
+$("cvform").addEventListener("input",ev=>{const k=ev.target.dataset.k;if(!k)return;CV[k]=ev.target.value;updateCV()});
+$("exps").addEventListener("input",ev=>{const i=ev.target.dataset.i,f=ev.target.dataset.f;if(i==null)return;CV.exps[i][f]=ev.target.value;updateCV()});
+$("exps").addEventListener("click",ev=>{const i=ev.target.dataset.rm;if(i==null)return;CV.exps.splice(+i,1);renderExps();updateCV()});
+$("addexp").addEventListener("click",()=>{CV.exps.push({role:"",co:"",dates:"",bullets:""});renderExps();updateCV()});
+$("ideabox").addEventListener("click",ev=>{const i=ev.target.dataset.idea;if(i==null)return;const x=CV.exps[CV.exps.length-1];x.bullets=(x.bullets.trim()?x.bullets.trim()+"\n":"")+CVR[CV.role].ideas[i];ev.target.disabled=true;ev.target.textContent="✓";renderExps();updateCV()});
+for(const id of["cljob","clco","cltype"])$(id).addEventListener("input",renderCL);
+$("cpcl").addEventListener("click",()=>copyText($("clout").textContent));
+$("cpcv").addEventListener("click",()=>copyText(cvText()));
+$("pdf").addEventListener("click",()=>{
+  updateCV();
+  try{
+    if(window.Android&&Android.print){Android.print();return}
+    if(MAC&&webkit.messageHandlers.print){webkit.messageHandlers.print.postMessage("cv");return}
+  }catch(_){}
+  try{window.print()}catch(_){toast("Hindi ma-print dito")}
+});
 
 renderSaved();reset();
 }

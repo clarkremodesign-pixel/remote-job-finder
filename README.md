@@ -1,6 +1,6 @@
 # Remote Job Finder
 
-Android app na naghahanap ng remote online na trabaho (graphic design, video editing, VA, at iba pa)
+Android at Mac app na naghahanap ng remote online na trabaho (graphic design, video editing, VA, at iba pa)
 mula sa Himalayas, Jobicy, Remotive at RemoteOK, na tuloy-tuloy ang listahan habang nag-i-scroll.
 
 Ang APK (Android) at ang Mac app ay ginagawa ng GitHub Actions sa bawat push sa `main`.

@@ -1,6 +1,11 @@
 package ph.remotejobs.finder;
 
 import android.app.Activity;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
+import android.print.PrintAttributes;
+import android.print.PrintManager;
 import android.content.Intent;
 import android.graphics.Color;
 import android.net.Uri;
@@ -119,6 +124,25 @@ public class MainActivity extends Activity {
                 } catch (Exception e) {
                     deliver(id, false, String.valueOf(e.getMessage()));
                 }
+            });
+        }
+
+        @JavascriptInterface
+        public void print() {
+            ui.post(() -> {
+                PrintManager pm = (PrintManager) getSystemService(Context.PRINT_SERVICE);
+                if (pm != null) {
+                    pm.print("Resume", web.createPrintDocumentAdapter("Resume"),
+                            new PrintAttributes.Builder().setMediaSize(PrintAttributes.MediaSize.ISO_A4).build());
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void copy(final String text) {
+            ui.post(() -> {
+                ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+                if (cm != null) cm.setPrimaryClip(ClipData.newPlainText("Remote Job Finder", text));
             });
         }
 

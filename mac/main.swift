@@ -12,6 +12,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         let cfg = WKWebViewConfiguration()
         cfg.userContentController.add(self, name: "fx")
         cfg.userContentController.add(self, name: "open")
+        cfg.userContentController.add(self, name: "copy")
+        cfg.userContentController.add(self, name: "print")
 
         web = WKWebView(frame: .zero, configuration: cfg)
         web.navigationDelegate = self
@@ -44,6 +46,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
             }
             return
         }
+        if msg.name == "copy" {
+            if let s = msg.body as? String {
+                NSPasteboard.general.clearContents()
+                NSPasteboard.general.setString(s, forType: .string)
+            }
+            return
+        }
+        if msg.name == "print" {
+            printResume()
+            return
+        }
         guard msg.name == "fx",
               let d = msg.body as? [String: Any],
               let id = d["id"] as? String,
@@ -72,6 +85,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
                                          arguments: ["id": id, "ok": ok, "body": body],
                                          in: nil, in: .page, completionHandler: nil)
         }
+    }
+
+    // Print uses the page's print CSS, which shows only the resume. "Save as PDF" is in the dialog.
+    func printResume() {
+        let info = NSPrintInfo.shared.copy() as! NSPrintInfo
+        info.horizontalPagination = .fit
+        info.verticalPagination = .automatic
+        info.isHorizontallyCentered = false
+        info.isVerticallyCentered = false
+        info.topMargin = 36; info.bottomMargin = 36; info.leftMargin = 36; info.rightMargin = 36
+        let op = web.printOperation(with: info)
+        op.showsPrintPanel = true
+        op.showsProgressPanel = true
+        op.view?.frame = web.bounds
+        op.runModal(for: window, delegate: nil, didRun: nil, contextInfo: nil)
     }
 
     // MARK: open job links in the default browser
