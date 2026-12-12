@@ -142,7 +142,9 @@ const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}};
 /* network: native bridge in the APK (no CORS), normal fetch elsewhere */
 let seq=0;const cbs={};
 window.__fx=(id,ok,txt)=>{const c=cbs[id];delete cbs[id];if(c)ok?c.res(txt):c.rej(new Error(txt))};
+const MAC=window.webkit&&webkit.messageHandlers&&webkit.messageHandlers.fx;
 function getText(url){
+  if(MAC)return new Promise((res,rej)=>{const id=String(++seq);cbs[id]={res,rej};webkit.messageHandlers.fx.postMessage({id,url});setTimeout(()=>{if(cbs[id]){delete cbs[id];rej(new Error("timeout"))}},25000)});
   if(window.Android&&Android.fetch)return new Promise((res,rej)=>{const id=String(++seq);cbs[id]={res,rej};Android.fetch(id,url);setTimeout(()=>{if(cbs[id]){delete cbs[id];rej(new Error("timeout"))}},25000)});
   return fetch(url).then(r=>{if(!r.ok)throw new Error(r.status);return r.text()});
 }
@@ -329,7 +331,8 @@ document.addEventListener("click",ev=>{
     $("sc").hidden=!saved.length;$("sc").textContent=saved.length;
     if(!$("v-saved").hidden)renderSaved();return}
   const a=ev.target.closest("a[href^='https://']");
-  if(a&&window.Android&&Android.open){ev.preventDefault();Android.open(a.href)}
+  if(a&&MAC){ev.preventDefault();webkit.messageHandlers.open.postMessage(a.href)}
+  else if(a&&window.Android&&Android.open){ev.preventDefault();Android.open(a.href)}
 });
 new IntersectionObserver(es=>{if(es[0].isIntersecting&&!$("v-feed").hidden)loadMore()},{rootMargin:"600px"}).observe($("sentinel"));
 
